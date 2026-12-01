@@ -28,6 +28,10 @@ is reversed, change its entry and say what replaced it. Never record secrets or 
   (skeletons of the four project docs) and `starter/` (a project that passes the five checks,
   with its docs filled in for it). As the owner laid it out.
 
+- **Existing projects are left alone for now, and later each gets a full migration to the
+  playbook, one at a time** (2026-12-01), when it is next worked on. Nothing in another repo
+  changes as part of work on this one.
+
 ## Proposed
 
 - **The privacy check is a script plus a denylist kept outside the repo** (2026-12-01).
