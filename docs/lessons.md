@@ -37,6 +37,27 @@ In this file: [Next.js](#nextjs) · [CSS](#css) · [forms and server actions](#f
   ordinary readers pay nothing.
 - **A page's wait is its number of trips to the database, one after another.** Start every
   read together with `Promise.all` after the session is known.
+- **A loading bar that listens for clicks must listen in the capture phase.** `<Link>` cancels
+  the default action to navigate itself, so a bubbling listener that skips cancelled clicks never
+  starts the bar, with no error. Test it with a link whose handler calls `preventDefault`.
+- **A route `loading.tsx` can make a fast page slower.** It shows at once, but React reveals the
+  finished page in batches, so a page ready in 30 ms appeared after 800 ms or more. When pages
+  answer fast, prefer a progress bar from the click; keep loading screens for slow ones.
+- **A Content-Security-Policy with a nonce breaks in three quiet ways.** Set it in the request
+  interceptor with a fresh nonce each request (the framework's bundled docs show the pattern),
+  then:
+  - every page must render per request, or a prerendered page carries no nonce and its scripts
+    are refused: make the root layout dynamic (`await connection()`);
+  - React and `next/image` write inline `style` *attributes*, which no nonce can cover. Allow
+    attributes only, with `style-src-attr 'unsafe-inline'`, and keep `style-src` on the nonce;
+  - `upgrade-insecure-requests` on a site reached over plain HTTP (a local or LAN address)
+    rewrites every request, redirects included, to `https://`, and the page never loads. Add
+    it only when the site's own address is HTTPS.
+
+  None of these shows as a build or test failure; check the browser console on a real page.
+- **The bundler follows `new URL("…", import.meta.url)` in any module the app imports** and fails
+  the build when the path is a folder meant for Node at run time (migrations, say). Keep such
+  code behind its own entry point that only the script which needs it imports.
 
 ## CSS
 
@@ -151,6 +172,12 @@ In this file: [Next.js](#nextjs) · [CSS](#css) · [forms and server actions](#f
 - **Checksum each applied migration** and stop when an applied file has changed: editing one
   instead of adding a new one is the mistake this catches.
 
+- **A sync that deactivates or deletes what is missing from an answer needs a limit.** An
+  upstream answer that comes back empty or half empty, without an error, would remove
+  everything. Refuse a run that would remove more than a set share (half, say) once there are
+  more than a handful, record the refusal where monitoring sees it, and let a person run it
+  again.
+
 ## Browser APIs
 
 - **The screen wake lock is dropped whenever the page is hidden and never taken back.** Ask again
@@ -221,6 +248,15 @@ In this file: [Next.js](#nextjs) · [CSS](#css) · [forms and server actions](#f
   every row, then measure them.
 - **TanStack Virtual's core reads `process.env.NODE_ENV`.** Loaded in a browser without a bundler
   it throws; replace the reference when vendoring it, or let the bundler define it.
+- **An effect that loads more must not cancel its own request.** One that sets `loading` and
+  lists `loading` among its dependencies re-runs at once; its cleanup cancels the request just
+  sent, so the answer is dropped and "Loading…" stays forever, with no error anywhere. Hold the
+  request in flight in a ref and cancel only when the component goes away. A test that loads
+  two pages in a row catches it; one page doesn't.
+- **A "still mounted" ref is set in the effect's setup, not only cleared in its cleanup.** React
+  mounts twice in development (StrictMode); a flag cleared in cleanup and set only by its initial
+  value stays false after the second mount, and every answer is dropped. Render the component
+  inside `<StrictMode>` in its test.
 - **Check a virtualized list by measuring**: the gap between each row and the next should be 0,
   and only a handful of rows should be in the page however far it scrolls.
 
