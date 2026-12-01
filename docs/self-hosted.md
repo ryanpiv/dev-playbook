@@ -8,7 +8,7 @@ still applies; this file says only what is different and why.
 
 Use it when at least two of these are true: the app runs next to other services on a private
 network; it needs background jobs or a queue; it holds keys for other services that can change
-or delete things. Otherwise start from the [starter](../starter/) as usual.
+or delete things. Otherwise follow [new-project.md](new-project.md) as usual.
 
 In this file: [the shape](#the-shape) · [rules that come with it](#rules-that-come-with-it) ·
 [stack differences](#stack-differences) · [repo layout](#repo-layout) ·
@@ -57,24 +57,23 @@ they are deployed and updated together.
 
 ## Stack differences
 
-| Starter | Self-hosted | Why |
+| Default | Self-hosted | Why |
 |---|---|---|
 | One Next.js app | npm workspaces: `apps/web`, `apps/worker`, `packages/core`, `packages/sources` | The worker and the site share the domain code, and the web app must be unable to import the clients that hold keys |
 | Neon over HTTPS, statements batched per tick | Postgres in the stack through `pg`, a connection pool | No per-trip cost to batch away; real transactions on one connection |
-| Jest through `next/jest`, MSW 2.2.14 | Vitest, MSW 3 | The packages are ES modules; Vitest runs them as they are. Its API is Jest's (`vi` for `jest`) |
+| Jest through `next/jest` | Vitest | The packages are ES modules; Vitest runs them as they are, where Jest needs a list of packages to transform ([testing](testing.md#last-needed)). Its API is Jest's (`vi` for `jest`) |
 | Server actions only | plus a queue (pg-boss on the same Postgres) | Retries, schedules and "run once" that survive restarts |
 | Hand-written `parse*` | `parse*` with Zod inside | One schema gives the runtime check and the type, and also checks settings at start and describes internal calls |
 | Push to `main` deploys | Push runs CI and builds the image; the server pulls a release | Nothing deploys itself onto the owner's machine |
 
-Versions verified together on 2026-12-01: Next 16.4, React 19.3, TypeScript 6.0, ESLint 10,
-Vitest 5, MSW 3, jest-dom 8, Zod 4, pg-boss 12, tsup 9. TypeScript 7 still waits for
-typescript-eslint (its peer range ends below 6.1).
+Install each at latest, as [new-project.md](new-project.md) does. What last worked together is
+in [stack, last seen](stack.md#last-seen).
 
 ## Repo layout
 
 ```text
 apps/
-  web/          # the starter's src/ layout, unchanged
+  web/          # the src/ layout from coding-style.md, unchanged
   worker/       # src/main.ts (jobs + internal service), src/migrate.ts (one-shot), tsup.config.ts
 packages/
   core/         # log, db + migrations, env, permissions, internal calls, queue, module definitions
@@ -89,7 +88,7 @@ docker/         # Dockerfile (one image), compose.example.yml
 - **The worker is one bundle per entry** (`noExternal: [/.*/]`), so its part of the image has no
   `node_modules`. Mark a driver's optional native addon external (`pg-native`) and add a
   `createRequire` banner for packages that still `require`.
-- The web app keeps every alias from the starter.
+- The web app keeps every alias from [coding style](coding-style.md#import-aliases).
 
 ## The credential boundary
 
@@ -111,7 +110,7 @@ docker/         # Dockerfile (one image), compose.example.yml
 
 ## Database
 
-- `db.ts` keeps the starter's shape (`one`, `many`, `run`, `runTogether`) over a pool and adds
+- `db.ts` keeps the shape from [coding style](coding-style.md) (`one`, `many`, `run`, `runTogether`) over a pool and adds
   `inTransaction(async (tx) => …)` for work that reads before it writes.
 - **Migrations** are `NNNN_what_it_does.sql`, applied in order, each in its own transaction,
   recorded with a checksum so editing an applied file stops the run. Two containers starting at
@@ -167,7 +166,8 @@ docker/         # Dockerfile (one image), compose.example.yml
   not leak its message, and an output field the call doesn't list.
 - **Fixtures use reserved names**: `example.com` addresses and the documentation network
   `192.0.2.0/24`, so the privacy check passes and nothing real is implied.
-- MSW 3: the option is `onUnhandledFrame: "error"`.
+- **The [setup tests](testing.md#the-setup-tests) come first here too**, in the web project,
+  with `vi` for `jest`.
 
 ## CI
 

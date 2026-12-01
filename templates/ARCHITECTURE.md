@@ -64,7 +64,7 @@ src/
   hooks/        # React hooks
   utils/        # non-React helpers
   server/       # server-only code, one folder per domain
-  msw/          # test network handlers
+  mocks/        # test network handlers (MSW)
   styles/       # globals, tokens, mixins
 ```
 
