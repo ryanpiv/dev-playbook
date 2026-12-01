@@ -53,7 +53,8 @@ writing   a change here → scripts/checkPrivacy.sh → push to main
 ```text
 README.md, AGENTS.md            # for the owner; for an agent
 ARCHITECTURE.md, DECISIONS.md   # about this repo
-docs/                           # new-project, stack, coding-style, testing, working-with-ai, lessons
+docs/                           # new-project, stack, coding-style, testing, self-hosted,
+                                # working-with-ai, lessons
 rules/                          # architecture-md.md, decisions-md.md (verbatim)
 templates/                      # AGENTS.md, ARCHITECTURE.md, DECISIONS.md, README.md skeletons
 scripts/checkPrivacy.sh         # the privacy check
@@ -71,6 +72,7 @@ project docs are upper case (`ARCHITECTURE.md`) wherever they appear.
 | Adding | Goes in | And also |
 |---|---|---|
 | a lesson that transfers | `docs/lessons.md`, under its topic, as a rule and its reason | the privacy check |
+| a convention for projects that aren't on Vercel | `docs/self-hosted.md` | `docs/stack.md` if it changes a choice there |
 | a convention | `docs/coding-style.md` or `docs/testing.md` | a step in the setup guide if a new project must do something |
 | a fix a setup needed | "Last needed" in `docs/testing.md`: symptom, fix, date | |
 | a fact about a release | "Last seen" in `docs/stack.md`, dated | |
@@ -84,7 +86,8 @@ project docs are upper case (`ARCHITECTURE.md`) wherever they appear.
 ## Checking a change
 
 1. `scripts/checkPrivacy.sh <denylist>` passes. Without the denylist it checks only emails,
-   `.test` addresses, machine paths, Vercel and Neon hosts, and links outside the allowlist.
+   `.test` addresses, machine paths, private network addresses, Vercel and Neon hosts, and
+   links outside the allowlist.
 2. Links between docs resolve (anchors are GitHub's: lower case, punctuation dropped, spaces to
    hyphens).
 3. A change to the setup guide or a snippet is tried once in a scratch project built from the latest

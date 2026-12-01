@@ -176,9 +176,11 @@ hooks are React-only.
   declarations; to set something after one, wrap it in `& { … }`.
 - Layout is desktop first, with `respond-down($bp)` for phones.
 - Focus is the ring from `globals.scss`; a component may add to it, never remove it.
-- A button's hover is `&:hover:not(:disabled)`. Text for screen readers only uses a
-  `visually-hidden` mixin, not `display: none`. Small things to press get a `hit-area` mixin
-  that extends where a tap lands without changing the look.
+- A button's hover is `&:hover:not(:disabled)`, inside `@media (hover: hover)` so a tap on a
+  phone doesn't leave it stuck on. Every control has hover, pressed (`:active`), focus and
+  disabled states from its first version; a `control` mixin carries the shared part. Text for
+  screen readers only uses a `visually-hidden` mixin, not `display: none`. Small things to press
+  get a `hit-area` mixin that extends where a tap lands without changing the look.
 - Nothing between `<html>` and a sticky element sets `overflow` to anything but `clip` (see
   [lessons](lessons.md#css)).
 

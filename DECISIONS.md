@@ -67,6 +67,20 @@ is reversed, change its entry and say what replaced it. Never record secrets or 
   passes to the script. Turned down: listing the names in the script (publishes them) and relying
   on a manual search before each push (forgotten the first time it matters).
 
+- **A self-hosted variant is a document** (2026-12-01).
+  `docs/self-hosted.md` describes how a project changes when it runs on the owner's own server
+  with a worker and keys for other services: npm workspaces, the web app holding no third-party
+  keys (an internal service with allowlisted calls, and a command queue, in a worker), Postgres
+  through `pg`, a queue on Postgres, Vitest, one image. It came from the first project built that
+  way. Turned down: a starter for it (the owner decided against starters, above), and changing
+  the default (Vercel projects need none of it, and the monorepo decision stands for them). If a
+  second project uses it, its setup steps may earn a section of `docs/new-project.md`.
+- **Lessons from that project are added as general rules** (2026-12-01): long lists, signing in
+  with another service, email, logs and shared channels, self-hosting, and additions to CSS,
+  databases, tooling and checking in a browser.
+- **The privacy check also refuses private network addresses** (2026-12-01); test fixtures use the
+  documentation range `192.0.2.0/24` and `example.com` subdomains.
+
 ## Open
 
 - **A licence.** Without one the repo is public but all rights reserved. MIT would let anyone

@@ -28,6 +28,7 @@ project is: <one paragraph on what it is and who it is for>.
 | [`docs/stack.md`](docs/stack.md) | the stack, what is not used and why, and dated facts about recent releases |
 | [`docs/coding-style.md`](docs/coding-style.md) | folders, naming, components, server layer, styles, theming, aliases |
 | [`docs/testing.md`](docs/testing.md) | the test setup, the setup tests that prove it, fixes last needed, guard and Sass tests |
+| [`docs/self-hosted.md`](docs/self-hosted.md) | the variant for a project on the owner's own server: workspaces, a worker, keys kept from the web app, one image |
 | [`docs/working-with-ai.md`](docs/working-with-ai.md) | how choices are made and how work is reported |
 | [`docs/lessons.md`](docs/lessons.md) | lessons from earlier projects, by topic, each a rule with its reason |
 | [`rules/`](rules/) | my two Cursor user rules, ready to paste into Cursor's settings |

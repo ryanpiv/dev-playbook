@@ -33,6 +33,15 @@ its own `ARCHITECTURE.md`. A project's `ARCHITECTURE.md` is the authority once i
 A new runtime dependency is a decision: record why in the project's `DECISIONS.md` and add it
 to its Stack list.
 
+## When it isn't on Vercel
+
+A project that runs on the owner's own server, beside other services it reads from or acts on,
+with background jobs and keys that must stay away from the internet-facing part, follows
+[self-hosted.md](self-hosted.md): npm workspaces (web, worker, shared core, service clients),
+Postgres in the stack through `pg`, a queue on the same Postgres, Vitest instead of Jest, and one
+container image. The monorepo and hosting choices above are about Vercel projects; that variant
+is the exception, with its reasons.
+
 ## Last seen
 
 Facts about particular releases, kept so the next project knows what to look for. Each is
@@ -43,6 +52,9 @@ dated; check it rather than assume it.
   whose marked block `next dev` restores if removed.
 - **2026-12-01:** Next 16 runs `dev` and `build` on Turbopack, has no `next lint` (the script is
   `eslint`), and renamed `middleware.ts` to `proxy.ts`.
+- **2026-12-01:** typescript-eslint 8.74 accepted only TypeScript below 6.1, so TypeScript 7
+  couldn't be linted. A self-hosted project ran TypeScript 6.0, ESLint 10, Vitest 5, MSW 3,
+  jest-dom 8, Zod 4, pg-boss 12 and tsup 9 together.
 - **2026-11:** Turbopack ignored `sassOptions.includePaths`, so modules import tokens by
   relative path.
 - **2026-12-01:** MSW 3 ships only ES modules and renamed `onUnhandledRequest` to

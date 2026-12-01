@@ -4,6 +4,10 @@ Jest through `next/jest`, Testing Library and MSW. Nothing here names a version:
 with whatever is current, prove it with the setup tests, and reach for a fix under
 [last needed](#last-needed) only when a setup test fails.
 
+A self-hosted project with workspaces uses Vitest instead, with the same API and the same kinds
+of tests, the setup tests first among them; what changes is in
+[self-hosted.md](self-hosted.md#testing).
+
 In this file: [setting it up](#setting-it-up) · [the setup tests](#the-setup-tests) ·
 [last needed](#last-needed) · [writing tests](#writing-tests) · [server actions](#server-actions) ·
 [guard tests](#guard-tests) · [Sass tests](#sass-tests) · [what jsdom can't show](#what-jsdom-cant-show) ·
