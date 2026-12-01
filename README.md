@@ -24,6 +24,7 @@ this project as it is. The project is: <one paragraph on what it is and who it i
 | [`docs/stack.md`](docs/stack.md) | the stack and versions, and what is not used and why |
 | [`docs/coding-style.md`](docs/coding-style.md) | folders, naming, components, server layer, styles, theming, aliases |
 | [`docs/testing.md`](docs/testing.md) | Jest, Testing Library, MSW, the test environment, guard tests, Sass tests |
+| [`docs/self-hosted.md`](docs/self-hosted.md) | the variant for a project on the owner's own server: workspaces, a worker, keys kept from the web app, one image |
 | [`docs/new-project.md`](docs/new-project.md) | the setup checklist: repo, scaffold, docs, deploy, env vars, database |
 | [`docs/working-with-ai.md`](docs/working-with-ai.md) | how choices are made and how work is reported |
 | [`docs/lessons.md`](docs/lessons.md) | lessons from earlier projects, by topic, each a rule with its reason |

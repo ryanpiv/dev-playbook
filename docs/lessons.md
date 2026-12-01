@@ -6,8 +6,9 @@ project; prune one that no longer holds.
 
 In this file: [Next.js](#nextjs) · [CSS](#css) · [forms and server actions](#forms-and-server-actions) ·
 [databases](#databases) · [browser APIs](#browser-apis) · [customisation](#customisation) ·
-[layouts](#layouts) · [checking in an agent's browser](#checking-in-an-agents-browser) ·
-[tooling](#tooling)
+[layouts](#layouts) · [long lists](#long-lists) · [signing in with another service](#signing-in-with-another-service) ·
+[email](#email) · [logs and shared channels](#logs-and-shared-channels) · [self-hosting](#self-hosting) ·
+[checking in an agent's browser](#checking-in-an-agents-browser) · [tooling](#tooling)
 
 ## Next.js
 
@@ -68,6 +69,13 @@ In this file: [Next.js](#nextjs) · [CSS](#css) · [forms and server actions](#f
   reads better.
 - **Size pieces against their container** (`container-type: size`, then `cqw` / `cqh`) when the
   same element appears at very different sizes.
+- **Put hover styles inside `@media (hover: hover)`.** On a phone a tap applies `:hover` and it
+  stays until the next tap elsewhere, so a button looks pressed after it is used. A `hover`
+  mixin that wraps `&:hover:not(:disabled)` in the media query keeps every control right.
+- **Every control ships with hover, pressed (`:active`), `:focus-visible` and disabled states**
+  in its first version. A button without hover was the first thing noticed in a review. One
+  `control` mixin (touch-target height, transitions, pressed nudge, disabled look, no motion
+  when reduced) gives each control all of them.
 - **The dev server keeps a failed Sass compile of a module** until that module's own text
   changes or the server restarts. Add a token or mixin before the first module that uses it.
 
@@ -130,6 +138,18 @@ In this file: [Next.js](#nextjs) · [CSS](#css) · [forms and server actions](#f
   a new column.
 - **Print the database host a script touched,** and check it is the one you meant, before and
   after anything that writes or deletes.
+- **With a connection pool, a session-level advisory lock can be released on another
+  connection.** `pg_advisory_lock` belongs to one connection; the pool may hand the unlock to a
+  different one, and the lock is held until that connection closes. Take
+  `pg_advisory_xact_lock` inside a transaction on one connection instead; it ends with the
+  transaction.
+- **Create the migrations table under the same lock.** Two processes running
+  `CREATE TABLE IF NOT EXISTS` at the same moment can still collide on the catalogue.
+- **A migration file with several statements must be sent without parameters.** Postgres runs
+  several statements in one message only in the simple protocol, which drivers use when no
+  values are passed. Record the file's id in a second statement.
+- **Checksum each applied migration** and stop when an applied file has changed: editing one
+  instead of adding a new one is the mistake this catches.
 
 ## Browser APIs
 
@@ -189,6 +209,73 @@ In this file: [Next.js](#nextjs) · [CSS](#css) · [forms and server actions](#f
 - **A design mock's wording can claim things the data doesn't say.** When building from a mock,
   check each sentence against what is stored.
 
+## Long lists
+
+- **Position the rows of a virtualized list with `top`, not `transform`.** A row moved with
+  `translateY` keeps its layout position at the top of the list, so a `position: sticky` header
+  inside it sticks against the wrong place and slides to the bottom of its row once the page is
+  scrolled.
+- **Redraw a virtualized list at most once a frame.** Drawing inside the virtualizer's
+  `onChange` re-enters while the previous draw is placing rows, and later rows keep stale
+  positions: rows overlap or leave gaps. Schedule the draw with `requestAnimationFrame`, place
+  every row, then measure them.
+- **TanStack Virtual's core reads `process.env.NODE_ENV`.** Loaded in a browser without a bundler
+  it throws; replace the reference when vendoring it, or let the bundler define it.
+- **Check a virtualized list by measuring**: the gap between each row and the next should be 0,
+  and only a handful of rows should be in the page however far it scrolls.
+
+## Signing in with another service
+
+- **No popups.** On phones a popup opens as a new tab, in-app browsers block it, and people don't
+  come back to the first tab. Send the same tab to the other service's sign-in page and have it
+  send the browser back. Offer a short-code sign-in ("enter this code on any signed-in device")
+  as a plain alternative, not only for TVs.
+- **Tie the attempt to the browser that started it** with an HttpOnly cookie set when it starts,
+  and check only that attempt. Otherwise someone can send a link that signs the victim into the
+  sender's account.
+- **Never build an inline password form for another service's account.** It handles their
+  password, breaks two-factor and single sign-on, and looks like phishing.
+- **Use the person's token once and drop it**: read who they are, check they may come in, store
+  only the account id and a display name.
+- **Membership checked only at sign-in outlives removal.** Sync the list of who may come in on a
+  schedule and end the sessions of anyone no longer on it.
+- **The sign-in page is minimal**: the logo, one sentence, the button, the code link. An
+  invite-only site doesn't explain itself to strangers.
+
+## Email
+
+- **Gmail clips a message over about 102 KB** and hides the rest behind a link. Keep a
+  newsletter's HTML well under it and test the size.
+- **Gmail's iOS app inverts dark mode itself.** Dark text on a light or saturated button comes
+  out light on light. Give buttons light text on a saturated colour, which reads in both modes.
+  Background colours survive as `background-image: linear-gradient(c, c)`; light text survives
+  inside two nested spans with `mix-blend-mode: screen` and `difference` on black, applied only
+  under Gmail's `u + .body` selector.
+- **Template engines that escape by default** (Mako's `h` filter, for one) keep a title with an
+  ampersand from breaking the HTML; turn that on before the first template, not after.
+
+## Logs and shared channels
+
+- **Nothing that identifies a person goes into a log, a chat webhook or an alert.** A message
+  that seemed internal was read by everyone in a channel. Post an anonymous ref (a short salted
+  hash) and look it up on the server when needed.
+- **Redact in the logger as a last line of defence**: email addresses, long secret-looking
+  strings and secret query values, in the message and every string field.
+- **Error messages name the service and the path, never the key, the host or the query string.**
+
+## Self-hosting
+
+- **A bind-mounted folder that a build replaces by renaming leaves the container serving the old
+  one.** The mount follows the original folder, which is now deleted. A build that writes into
+  a mounted folder updates files in place (write each to a temporary name, then rename over the
+  old file) and removes what it no longer makes.
+- **A health check must not depend on another service.** One that waits on a neighbour turns
+  that neighbour's restart into a restart of this one.
+- **Run migrations in a one-shot container that the others wait for**, rather than in each
+  service's start-up.
+- **Give the internet-facing container only its own settings**, and test that the list holds no
+  key for another service.
+
 ## Checking in an agent's browser
 
 - **Two long-standing bugs were found in one day only by checking in a real browser what the docs
@@ -214,6 +301,11 @@ In this file: [Next.js](#nextjs) · [CSS](#css) · [forms and server actions](#f
   and text size; thirty-six combinations took seconds.
 - **To prove a page makes a sound without ears,** connect an `AnalyserNode` beside the output and
   read its peak. Stop the sound as soon as it is measured: it plays out loud.
+- **A strict Content-Security-Policy blocks a test tool's string predicates** (Playwright's
+  `wait_for_function` with a string needs `unsafe-eval`). Poll from the test instead: read the
+  page's text in a loop. That the policy refused it is a sign the policy works.
+- **Compare computed styles before and after a hover or a focus** to prove the states exist; a
+  screenshot can't show a hover that isn't there.
 - **Demo data that reseeding would destroy can be built through the app's own screens instead,**
   which also tests them. Say in the report that the seed was not run, and remove rows a test left
   behind, by id, after printing the database host.
@@ -231,5 +323,15 @@ In this file: [Next.js](#nextjs) · [CSS](#css) · [forms and server actions](#f
 - **create-next-app 16 adds an `AGENTS.md` that says "This is NOT the Next.js you know"** and
   points at `node_modules/next/dist/docs/`. Keep the advice: read the bundled docs before writing
   Next-specific code.
+- **Anchor ignore rules meant for the repo root.** An unanchored `data/` in `.gitignore` also
+  ignored `src/data/`, so a module and its test never reached CI while everything passed
+  locally. Write `/data/`.
+- **Prettier `--write .` skips ignored files**, so a file hidden by a bad ignore rule is never
+  formatted and fails `prettier --check` once it is tracked.
+- **A check that passes locally and fails in CI is a finding.** Find what differs (an ignored
+  file, a missing setting, a cached build) before running it again.
+- **MSW 3 renamed `onUnhandledRequest` to `onUnhandledFrame`.**
+- **TypeScript 7 is not yet supported by typescript-eslint** (its peer range ends below 6.1 on
+  2026-12-01). TypeScript 6.0 works with ESLint 10 and Vitest 5.
 - **Set the git identity before the first commit** to the GitHub no-reply address, or commits
   carry the machine's own user and host name.

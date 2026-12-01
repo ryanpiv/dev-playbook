@@ -60,6 +60,11 @@ When told to keep going without asking:
   try it once for real. Passing unit tests on each half prove nothing about the join.
 - **Look at it at phone width (375 by 667) and desktop width.**
 - **Before a script writes to a database, print the host** and check it is the right one.
+- **When a permission or safety check refuses an action, don't work around it.** Finish what
+  doesn't depend on it, then say what was refused and why it was needed, and let the owner
+  decide.
+- **A check that passes locally and fails in CI is a finding**, not bad luck: find what differs
+  before running it again.
 - **Clean up after testing:** keys left in `localStorage`, rows a test created, sounds left
   playing, dev servers left running.
 - **Customisation matters, inside limits.** Treat default titles and texts as defaults a customer

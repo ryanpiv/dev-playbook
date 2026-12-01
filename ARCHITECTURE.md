@@ -45,7 +45,8 @@ writing   a change here → scripts/checkPrivacy.sh and the starter's five check
 ```text
 README.md, AGENTS.md            # for the owner; for an agent
 ARCHITECTURE.md, DECISIONS.md   # about this repo
-docs/                           # stack, coding-style, testing, new-project, working-with-ai, lessons
+docs/                           # stack, coding-style, testing, self-hosted, new-project,
+                                # working-with-ai, lessons
 rules/                          # architecture-md.md, decisions-md.md (verbatim)
 templates/                      # AGENTS.md, ARCHITECTURE.md, DECISIONS.md, README.md skeletons
 starter/                        # the Next.js project, with its own filled-in docs
@@ -66,6 +67,7 @@ project docs are upper case (`ARCHITECTURE.md`) wherever they appear.
 | Adding | Goes in | And also |
 |---|---|---|
 | a lesson that transfers | `docs/lessons.md`, under its topic, as a rule and its reason | the privacy check |
+| a convention for projects that aren't on Vercel | `docs/self-hosted.md` | `docs/stack.md` if it changes a choice there |
 | a convention | `docs/coding-style.md` or `docs/testing.md` | the starter, if it shows the convention; `starter/ARCHITECTURE.md` |
 | a change to the stack or a version | `docs/stack.md` and `starter/package.json` | the five checks; `starter/DECISIONS.md` if a version is held back |
 | a setup step | `docs/new-project.md`, with how to check it is done | |
@@ -77,7 +79,8 @@ project docs are upper case (`ARCHITECTURE.md`) wherever they appear.
 ## Checking a change
 
 1. `scripts/checkPrivacy.sh <denylist>` passes. Without the denylist it checks only emails,
-   `.test` addresses, machine paths, Vercel and Neon hosts, and links outside the allowlist.
+   `.test` addresses, machine paths, private network addresses, Vercel and Neon hosts, and
+   links outside the allowlist.
 2. If `starter/` changed: the five checks pass from `starter/`.
 3. Links between docs resolve (anchors are GitHub's: lower case, punctuation dropped, spaces
    to hyphens).

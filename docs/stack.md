@@ -33,10 +33,22 @@ this is the starting point.
 A new runtime dependency is a decision: record why in the project's `DECISIONS.md` and add it
 to its Stack list.
 
+## When it isn't on Vercel
+
+A project that runs on the owner's own server, beside other services it reads from or acts on,
+with background jobs and keys that must stay away from the internet-facing part, follows
+[self-hosted.md](self-hosted.md): npm workspaces (web, worker, shared core, service clients),
+Postgres in the stack through `pg`, a queue on the same Postgres, Vitest instead of Jest, and one
+container image. The monorepo and hosting choices above are about Vercel projects; that variant
+is the exception, with its reasons.
+
 ## Versions held back
 
 New majors existed on 2026-12-01 that the starter does not use yet: TypeScript 7, ESLint 10,
-`@testing-library/jest-dom` 8, MSW 3. Each is untried with this setup. Move one at a time and
+`@testing-library/jest-dom` 8, MSW 3. Each is untried with this setup. ESLint 10, jest-dom 8 and
+MSW 3 have since been verified together with TypeScript 6.0 under Vitest in a self-hosted project
+(see [self-hosted.md](self-hosted.md#stack-differences)), not yet under the starter's Jest.
+TypeScript 7 waits for typescript-eslint, whose peer range ended below 6.1 on 2026-12-01. Move one at a time and
 run all five checks after each. MSW in particular: every release after 2.2.14 pulls in
 ESM-only dependencies that Jest cannot load without switching Jest to ESM mode or moving to
 Vitest.

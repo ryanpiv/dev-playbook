@@ -1,6 +1,8 @@
 # Testing
 
-Jest through `next/jest`, Testing Library and MSW, as set up in the [starter](../starter/).
+Jest through `next/jest`, Testing Library and MSW, as set up in the [starter](../starter/). A
+self-hosted project with workspaces uses Vitest instead, with the same API and the same kinds
+of tests; what changes is in [self-hosted.md](self-hosted.md#testing).
 
 In this file: [setup](#setup) · [writing tests](#writing-tests) · [server actions](#server-actions) ·
 [guard tests](#guard-tests) · [Sass tests](#sass-tests) · [what jsdom can't show](#what-jsdom-cant-show) ·

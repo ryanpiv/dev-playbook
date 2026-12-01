@@ -69,6 +69,20 @@ is reversed, change its entry and say what replaced it. Never record secrets or 
     down for these projects already (one repo and one Vercel project each).
   - *A GitHub template repo.* It copies the whole repo, playbook docs included, not `starter/`.
 
+- **A self-hosted variant is a document, not a second starter** (2026-12-01).
+  `docs/self-hosted.md` describes how a project changes when it runs on the owner's own server
+  with a worker and keys for other services: npm workspaces, the web app holding no third-party
+  keys (an internal service with allowlisted calls, and a command queue, in a worker), Postgres
+  through `pg`, a queue on Postgres, Vitest, one image. It came from the first project built that
+  way. Turned down for now: a second starter folder for it (one project uses it; a starter is
+  worth it at the second), and changing the default starter (Vercel projects don't need any of
+  it, and the monorepo decision above stands for them).
+- **Lessons from that project are added as general rules** (2026-12-01): long lists, signing in
+  with another service, email, logs and shared channels, self-hosting, and additions to CSS,
+  databases, tooling and checking in a browser.
+- **The privacy check also refuses private network addresses** (2026-12-01); test fixtures use the
+  documentation range `192.0.2.0/24` and `example.com` subdomains.
+
 ## Open
 
 - **A licence.** Without one the repo is public but all rights reserved. MIT would let anyone
@@ -76,6 +90,10 @@ is reversed, change its entry and say what replaced it. Never record secrets or 
   licence that names no one (such as the Unlicense or 0BSD) avoids that.
 
 ## Facts that shape choices
+
+- **On 2026-12-01 typescript-eslint 8.74 accepted TypeScript below 6.1**, so TypeScript 7 can't be
+  linted yet. TypeScript 6.0, ESLint 10, Vitest 5, MSW 3 and jest-dom 8 passed together in a
+  self-hosted project.
 
 - **On 2026-12-01 the latest releases were** Next 16.4.6, React 19.3.1, TypeScript 7.0.2,
   ESLint 10.16.0, MSW 3.0.8. `eslint-config-next` 16.4.6 asks for ESLint 9 or newer.
