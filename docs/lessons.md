@@ -37,6 +37,21 @@ In this file: [Next.js](#nextjs) · [CSS](#css) · [forms and server actions](#f
   ordinary readers pay nothing.
 - **A page's wait is its number of trips to the database, one after another.** Start every
   read together with `Promise.all` after the session is known.
+- **A Content-Security-Policy with a nonce breaks in three quiet ways.** Set it in the request
+  interceptor with a fresh nonce each request (the framework's bundled docs show the pattern),
+  then:
+  - every page must render per request, or a prerendered page carries no nonce and its scripts
+    are refused: make the root layout dynamic (`await connection()`);
+  - React and `next/image` write inline `style` *attributes*, which no nonce can cover. Allow
+    attributes only, with `style-src-attr 'unsafe-inline'`, and keep `style-src` on the nonce;
+  - `upgrade-insecure-requests` on a site reached over plain HTTP (a local or LAN address)
+    rewrites every request, redirects included, to `https://`, and the page never loads. Add
+    it only when the site's own address is HTTPS.
+
+  None of these shows as a build or test failure; check the browser console on a real page.
+- **The bundler follows `new URL("…", import.meta.url)` in any module the app imports** and fails
+  the build when the path is a folder meant for Node at run time (migrations, say). Keep such
+  code behind its own entry point that only the script which needs it imports.
 
 ## CSS
 
@@ -150,6 +165,12 @@ In this file: [Next.js](#nextjs) · [CSS](#css) · [forms and server actions](#f
   values are passed. Record the file's id in a second statement.
 - **Checksum each applied migration** and stop when an applied file has changed: editing one
   instead of adding a new one is the mistake this catches.
+
+- **A sync that deactivates or deletes what is missing from an answer needs a limit.** An
+  upstream answer that comes back empty or half empty, without an error, would remove
+  everything. Refuse a run that would remove more than a set share (half, say) once there are
+  more than a handful, record the refusal where monitoring sees it, and let a person run it
+  again.
 
 ## Browser APIs
 
