@@ -253,6 +253,10 @@ In this file: [Next.js](#nextjs) · [CSS](#css) · [forms and server actions](#f
   sent, so the answer is dropped and "Loading…" stays forever, with no error anywhere. Hold the
   request in flight in a ref and cancel only when the component goes away. A test that loads
   two pages in a row catches it; one page doesn't.
+- **A "still mounted" ref is set in the effect's setup, not only cleared in its cleanup.** React
+  mounts twice in development (StrictMode); a flag cleared in cleanup and set only by its initial
+  value stays false after the second mount, and every answer is dropped. Render the component
+  inside `<StrictMode>` in its test.
 - **Check a virtualized list by measuring**: the gap between each row and the next should be 0,
   and only a handful of rows should be in the page however far it scrolls.
 
