@@ -1,0 +1,235 @@
+# Lessons
+
+Things learned the hard way in earlier projects, each as a rule and its reason, so the next
+project starts past them. Grouped by topic. Add one when a lesson would apply to another
+project; prune one that no longer holds.
+
+In this file: [Next.js](#nextjs) · [CSS](#css) · [forms and server actions](#forms-and-server-actions) ·
+[databases](#databases) · [browser APIs](#browser-apis) · [customisation](#customisation) ·
+[layouts](#layouts) · [checking in an agent's browser](#checking-in-an-agents-browser) ·
+[tooling](#tooling)
+
+## Next.js
+
+- **Never export a constant from a `"use client"` file.** A server component that imports it
+  gets a client reference, not the value, with no error. A cookie name imported that way
+  matched no cookie, so a remembered choice was never read for weeks, and Jest could not see
+  it. Keep values both sides read in a plain `src/data/` module and guard it with a test that
+  scans client files for `export const`.
+- **Route `params` and `searchParams` are Promises** in Next 15 and later:
+  `const { slug } = await params`.
+- **Next 16 renamed `middleware.ts` to `proxy.ts`** and runs it on Node by default (the bundled
+  docs, `file-conventions/proxy.md`). Whatever it is called, it protects nothing: each page and
+  action checks the session itself.
+- **A page that replaces the layout must carry what the styles key on.** `global-error.tsx`
+  renders its own `<html>`; with themes selected by attributes on `<html>`, it came out
+  unstyled until it set them itself.
+- **"Try again" after an error needs `router.refresh()` with `reset()`.** `reset()` alone
+  redraws the payload that already failed.
+- **Next.js keeps a redirect's address in the thrown error's `digest`**
+  (`NEXT_REDIRECT;push;/path;303;`) with no public reader. If code must know where a server
+  action redirected (to clear a draft only after a real save), read it in one helper and test
+  that helper against a real `redirect()`, so an upgrade that changes the shape fails in a test.
+- **Two layouts of one page: render each as a tree on the server and let a small client
+  component show one.** Hiding one with CSS leaves two of every id and form on the page. Send
+  both only to someone who can switch between them, so the switch is instant for them and
+  ordinary readers pay nothing.
+- **A page's wait is its number of trips to the database, one after another.** Start every
+  read together with `Promise.all` after the session is known.
+
+## CSS
+
+- **`overflow-x: hidden` on `<body>` silently breaks every `position: sticky`.** It makes
+  `<body>` a scrolling box that never scrolls, so a sticky header scrolls away with the page and
+  nothing looks wrong in the CSS. Put `hidden` on `<html>` only and `clip` on `<body>`. Check
+  any sticky header by scrolling a page taller than the window; a short page hides the bug.
+- **A header that really sticks needs `scroll-padding-top` on `<html>`**, or in-page jumps land
+  under it. Anything sticky that can be taller than the window needs a `max-height` and its own
+  scroll.
+- **Quote Sass map keys that are also colour names.** A bare `tomato` key is a colour to Sass,
+  and a minified build can write it into a selector as `#ff6347`. Sass warns only when the key
+  is interpolated.
+- **A custom property set on `<html>` can't use a per-element value.** `hsl(var(--h) …)` resolves
+  on `<html>`, where `--h` doesn't exist. Pass the parts (`38% 88%`) and build the colour on the
+  element.
+- **Set every property in every theme block, with `initial` for "not used".** A property left
+  out is inherited by a nested sample from the page around it.
+- **A themed choice between things to draw can still be CSS only.** Render every variant and
+  let each theme block set which one is `display: block`, so trying one is a single attribute.
+- **Decorative text that repeats a visible title goes in `content: attr(data-…)`**, not in the
+  DOM, so it isn't found by search, copied, or matched by `getByText` twice.
+- **Make headings scalable before offering typefaces.** Write a heading's size as `--fs` and set
+  `font-size: calc(var(--fs) * var(--display-scale))` once.
+- **A box sized to its text, with a minimum, a wrap width and a maximum for one long word, needs
+  no script.** Put the text in a grid with `grid-template-columns: fit-content(<wrap width>)`,
+  give it `overflow-wrap: break-word` (not `anywhere`, which makes the longest word count for
+  nothing) and a `max-width`. A plain `max-width` alone broke a long surname one letter from its
+  end. `text-wrap: balance` breaks a hyphenated name at its hyphen; for names, plain wrapping
+  reads better.
+- **Size pieces against their container** (`container-type: size`, then `cqw` / `cqh`) when the
+  same element appears at very different sizes.
+- **The dev server keeps a failed Sass compile of a module** until that module's own text
+  changes or the server restarts. Add a token or mixin before the first module that uses it.
+
+## Forms and server actions
+
+- **A server action that gets no answer throws, and takes the page with it.** With the
+  connection down, a form given a server action lands in `error.tsx` and what was typed is gone.
+  Wrap every call in one helper (`askServer`) that calls `unstable_rethrow` first, so redirects,
+  "not found" and "sign in again" still carry on up, then says the save didn't go through and
+  puts the typed text back. Guard it with a source scan for a bare `<form action={xAction}>`.
+- **React empties a form after its action even when the action failed.** The restore has to
+  ride the action's own state (`useActionState`, then an effect), not a separate `useState`,
+  which can land a redraw too early and be wiped.
+- **React resets a form's fields after its action even when they are controlled, and the state
+  never hears of it.** A select showed its first value while the form held another; jsdom tests
+  passed. Draw the fields again after each answer (a `key`), or keep them uncontrolled and refill
+  them from what the action hands back.
+- **A `<select>` ignores a changed `defaultValue`.** Give it a `key` to refill it.
+- **A press that changes a hidden field fires no `input` event**, so a form's `onInput` (a draft
+  kept on the device) misses it. Tell the listener after the field has changed on the page, and
+  never on mount: a call on mount can run before the draft has been read and wipe it.
+- **Error copy says only what is known.** When a save gets no answer it may or may not have gone
+  through: "may not have gone through", never "nothing was saved".
+- **Keeping a long form's text on the device:** store on every change, key it by tenant, person
+  and item, restore it by itself and say so with a way out, and drop it when it says no more
+  than what is saved. Give the fields a `key` to restart them from a draft; don't push values
+  into uncontrolled inputs.
+- **Hold a draft until the real thing is on the page.** Clearing a local draft as soon as a
+  server action returns shows the old state for an instant, because the refreshed server props
+  land a moment later. Drop a draft entry when the props that match it arrive.
+- **One step of undo fits in the settings record.** Keep "before" beside "now" with who and
+  when, swap them to go back (so going back can be undone), and skip a save that changes
+  nothing, or the real step back is lost.
+
+## Databases
+
+- **Migrate the dev database before saving code that reads a new column.** The dev server
+  reloads at once, and an open tab got a 500 in the seconds between the query changing and the
+  column existing.
+- **Migrations are appended, safe to run again, and harmless to the release before.** When the
+  build runs the migration, production is migrated before the new code serves, and a rollback
+  leaves the schema in place. Add columns with defaults; stop using a column in one release
+  before dropping it in a later one.
+- **Over an HTTP database driver (Neon's), a write of several statements goes as one
+  transaction, and each statement checks for itself.** There is no connection to hold, so a later
+  statement can't use what an earlier one returned. Lock the row that decides everything first
+  (`SELECT … FOR UPDATE`), repeat "is it still waiting?" in every statement that writes, and mark
+  the thing done last, only if the write it stands for happened.
+- **Postgres refuses a statement handed a value it never names.** Give each statement exactly
+  the values it uses; a test that counts `$n` against the values catches it early.
+- **Batch reads made in the same tick.** A trip over HTTP costs 30 to 60 ms whatever it carries.
+  A `db.ts` that gathers statements asked for in the same turn of the event loop and sends them as
+  one request makes a page's parallel reads one trip. Log trips over a threshold with the
+  statement's text, never its values.
+- **Name the role an action saw in the `UPDATE`** (`AND role = $n`), so two people pressing
+  buttons at once can't get round a permission check between them. Let a unique index refuse
+  what must be single (one owner per tenant).
+- **Settings per tenant are a JSON column of overrides over defaults in code.** A missing value
+  means the default, so a new setting needs no backfill. A new kind of setting is a new key, not
+  a new column.
+- **Print the database host a script touched,** and check it is the one you meant, before and
+  after anything that writes or deletes.
+
+## Browser APIs
+
+- **The screen wake lock is dropped whenever the page is hidden and never taken back.** Ask again
+  on `visibilitychange`, and show "on" only while the lock is really held. Some embedded browsers
+  refuse it outright, so it can only be seen on a real phone.
+- **A sound that must be on time is set ahead on the Web Audio clock, not played from a page
+  timer.** Browsers slow a hidden page's timers (Chrome to once a minute after five minutes) and
+  leave already-scheduled sound alone. The audio clock stops where the whole page is stopped (a
+  locked phone), so also check the page's own clock when it wakes and ring at once if the ring is
+  still to come. Open the audio context in the press that starts things.
+- **A timer counts towards a moment, not down from a number,** so one the browser stopped ticking
+  is right again at once.
+- **Editing text in place:** `contentEditable="plaintext-only"` with React given constant
+  children, so React never rewrites what is being typed and the caret holds. Words inside a link
+  need their own edit button; the press belongs to the link.
+- **A "page is loading" bar that guesses from clicks must leave out controls inside links.** A
+  button nested in a link counted as a page change and the bar ran with nothing loading.
+- **Put a step or a selection in the address with `history.replaceState`** so a reload opens there
+  and Back leaves in one press.
+- **A screen reader reads an `aria-live` region every time it changes.** Keep a ticking clock
+  outside it.
+
+## Customisation
+
+- **Customisation is settings over defaults in code, edited in place.** Store only what a tenant
+  changed. Edit it on the real page (the WordPress Customizer and Shopify theme editor pattern),
+  not on a page of form fields, which reads as "databasey" to ordinary users. Show a preview, and
+  make the link between a control and what it changes obvious.
+- **Words a tenant can change:** a registry of ids with defaults and maximum lengths, one
+  component that shows a word by id, a draft kept in the browser tab, and a publish that sends
+  only the changes so two editors keep each other's.
+- **A look a tenant can choose is attributes on `<html>` and blocks of custom properties** (see
+  [coding style](coding-style.md#theming)). Keep the old design as the first choice of each part
+  and prove nothing moved by comparing computed styles before and after.
+- **Customisation stops at content and a theme.** Before offering a choice, ask whether it
+  changes what a page says or how it is drawn (the tenant's), or what someone can do and where
+  they find it (the product's). A layout that moves buttons is on the wrong side even if nothing
+  is lost. Keep a written list of what is the same for every tenant.
+- **Letting people correct what the app reads from their text:** keep the text, store only the
+  corrections, and key them by the text they are about. The preview is the control: each thing
+  the app read is a button that says what was read. Keyed by the line's own words, a correction
+  follows its line when lines are added, removed or reordered. The one case to handle by hand is
+  a line reworded in place.
+- **When a tool shows a hierarchy of people, keep relationship and rank apart.** Draw the shape
+  from the relationship; show who has the say as a badge and a sentence.
+
+## Layouts
+
+- **A second layout of a page is cheaper as one frame with a slot.** Two whole-page layouts built
+  from shared pieces needed an arrangement prop on five components and every new control placed
+  twice. One frame with the chosen content in the middle needed none; a test that the content
+  holds no button, checkbox or text box keeps it that way.
+- **Before building a full-screen mode, look at what the design does with the site's own header
+  and menu, and try it at 375 by 667 with them in place.** A mock had dropped the bottom menu, the
+  build kept it, and a step no longer fitted the screen.
+- **A design mock's wording can claim things the data doesn't say.** When building from a mock,
+  check each sentence against what is stored.
+
+## Checking in an agent's browser
+
+- **Two long-standing bugs were found in one day only by checking in a real browser what the docs
+  said was true** (a header that "sticks", a choice that "is remembered"). When a doc claims a
+  behaviour, try it once for real.
+- **To see a whole wide page,** `Emulation.setDeviceMetricsOverride` with a `scale` (about 0.5 for
+  a 1280 page) fits it in the screenshot. For a full-size image, `Page.captureScreenshot` saves
+  base64 to a file.
+- **A screenshot straight after a click or a theme change can show the frame before,** or borders
+  half-way through a transition. Wait, and take it again.
+- **Don't send browser calls that depend on each other in one batch.** A screen-size change and a
+  screenshot sent together gave a picture at the old size.
+- **The agent's tab is in the background,** so `blur` and `focus` don't fire and a feature that
+  relies on them looks broken when it isn't. Turn on `Emulation.setFocusEmulationEnabled` for the
+  check, and don't make a key press depend on a blur to finish its work.
+- **To be two signed-in people at once, use `http://127.0.0.1:3000` beside
+  `http://localhost:3000`.** The browser keeps their cookies and storage apart. Sending a `Cookie`
+  header through the browser tools did not work: the browser's own cookie won.
+- **The agent's tab shares `localStorage` with the owner's tab on the same address.** After
+  testing a remembered switch, remove the key.
+- **To try a layout with awkward text, swap the text on the page and measure, saving nothing.**
+  One script set test names, read every box's size and where each name broke, under each typeface
+  and text size; thirty-six combinations took seconds.
+- **To prove a page makes a sound without ears,** connect an `AnalyserNode` beside the output and
+  read its peak. Stop the sound as soon as it is measured: it plays out loud.
+- **Demo data that reseeding would destroy can be built through the app's own screens instead,**
+  which also tests them. Say in the report that the seed was not run, and remove rows a test left
+  behind, by id, after printing the database host.
+
+## Tooling
+
+- **`jest.config.ts` with `import nextJest from "next/jest"` fails.** Use `jest.config.mjs` and
+  import `next/jest.js` with the extension.
+- **MSW 2 under Jest needs `jest-fixed-jsdom`,** and MSW after 2.2.14 needs Jest's ESM mode or
+  Vitest. See [testing](testing.md#setup).
+- **Turbopack ignores `sassOptions.includePaths`.** Import tokens by relative path.
+- **`.env*` in `.gitignore` also ignores `.env.example`.** Add `!.env.example`.
+- **ESLint's `import/no-anonymous-default-export`** warns on `export default async () => …` in a
+  config file; use a named function.
+- **create-next-app 16 adds an `AGENTS.md` that says "This is NOT the Next.js you know"** and
+  points at `node_modules/next/dist/docs/`. Keep the advice: read the bundled docs before writing
+  Next-specific code.
+- **Set the git identity before the first commit** to the GitHub no-reply address, or commits
+  carry the machine's own user and host name.
