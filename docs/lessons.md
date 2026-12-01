@@ -37,6 +37,12 @@ In this file: [Next.js](#nextjs) · [CSS](#css) · [forms and server actions](#f
   ordinary readers pay nothing.
 - **A page's wait is its number of trips to the database, one after another.** Start every
   read together with `Promise.all` after the session is known.
+- **A loading bar that listens for clicks must listen in the capture phase.** `<Link>` cancels
+  the default action to navigate itself, so a bubbling listener that skips cancelled clicks never
+  starts the bar, with no error. Test it with a link whose handler calls `preventDefault`.
+- **A route `loading.tsx` can make a fast page slower.** It shows at once, but React reveals the
+  finished page in batches, so a page ready in 30 ms appeared after 800 ms or more. When pages
+  answer fast, prefer a progress bar from the click; keep loading screens for slow ones.
 - **A Content-Security-Policy with a nonce breaks in three quiet ways.** Set it in the request
   interceptor with a fresh nonce each request (the framework's bundled docs show the pattern),
   then:
