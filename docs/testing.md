@@ -4,12 +4,12 @@ Jest through `next/jest`, Testing Library and MSW. Nothing here names a version:
 with whatever is current, prove it with the setup tests, and reach for a fix under
 [last needed](#last-needed) only when a setup test fails.
 
-A self-hosted project with workspaces uses Vitest instead, with the same API and the same kinds
-of tests, the setup tests first among them; what changes is in
+Vitest works as well, with fewer fixes; see [Vitest instead](#vitest-instead). A self-hosted
+project with workspaces uses it, and what else changes there is in
 [self-hosted.md](self-hosted.md#testing).
 
 In this file: [setting it up](#setting-it-up) · [the setup tests](#the-setup-tests) ·
-[last needed](#last-needed) · [writing tests](#writing-tests) · [server actions](#server-actions) ·
+[last needed](#last-needed) · [Vitest instead](#vitest-instead) · [writing tests](#writing-tests) · [server actions](#server-actions) ·
 [guard tests](#guard-tests) · [Sass tests](#sass-tests) · [what jsdom can't show](#what-jsdom-cant-show) ·
 [the checks](#the-checks)
 
@@ -159,6 +159,46 @@ class AppEnvironment extends FixedJSDOMEnvironment {
 
 export default AppEnvironment;
 ```
+
+## Vitest instead
+
+Either runner is fine. Under Vitest the same setup tests passed with none of the fixes above:
+it loads ES modules as they are and keeps jsdom's `FormData`. Install, beside Testing Library
+and MSW:
+
+```bash
+npm install -D vitest @vitejs/plugin-react jsdom @testing-library/jest-dom @types/node@<the Node major in use>
+```
+
+`vitest.config.mts`:
+
+```ts
+import react from "@vitejs/plugin-react";
+import { defineConfig } from "vitest/config";
+
+export default defineConfig({
+  plugins: [react()],
+  resolve: { tsconfigPaths: true }, // the aliases, read from tsconfig.json
+  test: {
+    environment: "jsdom",
+    globals: true,
+    setupFiles: ["./vitest.setup.ts"],
+    include: ["**/__tests__/**/*.test.{ts,tsx}"],
+    // CSS Modules keep their own class names, so `toHaveClass("button--ghost")` works.
+    css: { modules: { classNameStrategy: "non-scoped" } },
+  },
+});
+```
+
+`vitest.setup.ts` is `jest.setup.ts` with `@testing-library/jest-dom/vitest` imported instead;
+`tsconfig.json` adds `"types": ["vitest/globals"]`; the `test` script is `vitest run`. In tests,
+`vi` replaces `jest` (`vi.spyOn`, `vi.mock`, `vi.fn`), and a file that needs Node starts with
+`// @vitest-environment node`.
+
+| Fails | Fix | Last needed |
+|---|---|---|
+| `npm install` refuses: `peerOptional @types/node@"^22.0.0 \|\| >=24.0.0" from vitest` | install `@types/node` for the Node major in use; `create-next-app` had pinned an older one | 2026-12-01 (Vitest 5.1, `@types/node` ^20) |
+| `toHaveClass("button--ghost")`: received `_button--ghost_ee73f7` | `css.modules.classNameStrategy: "non-scoped"` | 2026-12-01 (Vitest 5.1) |
 
 ## Writing tests
 

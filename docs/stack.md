@@ -52,6 +52,9 @@ dated; check it rather than assume it.
   whose marked block `next dev` restores if removed.
 - **2026-12-01:** Next 16 runs `dev` and `build` on Turbopack, has no `next lint` (the script is
   `eslint`), and renamed `middleware.ts` to `proxy.ts`.
+- **2026-12-01:** Vitest 5.1 ran the setup, guard and Sass tests of a plain Next 16.4 app with
+  MSW 3 and jsdom 29, needing none of Jest's fixes. Vite reads `tsconfig.json` paths itself, so
+  `vite-tsconfig-paths` is no longer needed. See [testing](testing.md#vitest-instead).
 - **2026-12-01:** typescript-eslint 8.74 accepted only TypeScript below 6.1, so TypeScript 7
   couldn't be linted. A self-hosted project ran TypeScript 6.0, ESLint 10, Vitest 5, MSW 3,
   jest-dom 8, Zod 4, pg-boss 12 and tsup 9 together.

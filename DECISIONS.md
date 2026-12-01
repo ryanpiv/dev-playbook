@@ -21,6 +21,9 @@ is reversed, change its entry and say what replaced it. Never record secrets or 
 ## Decided
 
 - **The repo is public** (2026-12-01).
+- **Jest or Vitest, either is fine** (2026-12-01). The owner sees no issue with either. Jest
+  through `next/jest` is what `docs/testing.md` sets up first; Vitest is documented beside it and
+  is what the self-hosted variant uses.
 - **The scrub rule** (2026-12-01). The repo contains no personal or identifying information:
   no names (the owner's, family, clients), emails, demo logins, passwords, live URLs, hosting or
   database project names, business plans, client details, or machine paths. Lessons are written
@@ -81,6 +84,13 @@ is reversed, change its entry and say what replaced it. Never record secrets or 
 - **The privacy check also refuses private network addresses** (2026-12-01); test fixtures use the
   documentation range `192.0.2.0/24` and `example.com` subdomains.
 
+- **Make Vitest the default runner** (2026-12-01). On the latest releases it passed the setup
+  tests with no fixes, where Jest needed a hand-grown list of packages to transform and a custom
+  environment for `FormData`; fewer fixes is less to go stale. Against it: `next/jest` is
+  maintained by Next.js itself and handles CSS Modules without configuration. Neither runs
+  `async` server components. Not acted on: the owner is happy with either, so this waits until
+  the next project chooses.
+
 ## Open
 
 - **A licence.** Without one the repo is public but all rights reserved. MIT would let anyone
@@ -105,3 +115,7 @@ is reversed, change its entry and say what replaced it. Never record secrets or 
 - **A setup test can pass for the wrong reason:** "refuses a request no handler answers" kept
   passing after MSW 3 dropped the old option name, because the real network request failed
   instead. It now also checks MSW's own message, which MSW 2 and 3 both print (2026-12-01).
+- **Vitest needs fewer fixes than Jest on the latest releases** (2026-12-01: Vitest 5.1, jsdom 29,
+  MSW 3.0, Next 16.4): the three setup tests, a Node test reading the source and a Sass compile
+  passed with only two settings (class names of CSS Modules, the tsconfig aliases) and a current
+  `@types/node`.
