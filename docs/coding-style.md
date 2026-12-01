@@ -1,12 +1,12 @@
 # Coding style
 
-How code is written in every project. The [starter](../starter/) follows all of it; a
-project's own `ARCHITECTURE.md` records where it differs and why.
+How code is written in every project, whatever versions it runs. A project's own
+`ARCHITECTURE.md` records where it differs and why.
 
 In this file: [folders](#folder-layout) · [naming](#naming) · [components](#component-anatomy) ·
 [client components](#client-components) · [routes](#routes) · [server layer](#server-layer) ·
 [data modules](#types-and-data-modules) · [styles](#styles) · [theming](#theming) ·
-[import aliases](#import-aliases) · [rules of thumb](#rules-of-thumb)
+[starting styles](#starting-styles) · [import aliases](#import-aliases) · [rules of thumb](#rules-of-thumb)
 
 ## Folder layout
 
@@ -20,7 +20,7 @@ src/
   hooks/        # React hooks
   utils/        # non-React helpers, safe on server and client
   server/       # server-only code, one folder per domain
-  msw/          # for tests: handlers, server, fixtures
+  mocks/        # for tests: MSW handlers, server, fixtures
   styles/       # globals, tokens, mixins, theme blocks
 scripts/        # plain Node: migrate, seed, backup
 ```
@@ -68,7 +68,14 @@ ComponentName/
 
 - BEM inside modules is for structure and readability: `.pageHeader`, `.pageHeader__title`,
   `.button--ghost`. Read them as `styles.pageHeader__title` and `styles["button--ghost"]`, and
-  join with a tiny `cx` helper (`src/utils/cx.ts`).
+  join with a tiny `cx` helper in `src/utils/cx.ts`:
+
+  ```ts
+  /** Join truthy class names. `cx("a", cond && "b", undefined)` → `"a b"`. */
+  export function cx(...classes: Array<string | false | null | undefined>): string {
+    return classes.filter(Boolean).join(" ");
+  }
+  ```
 - A component over about 120 lines is split: hooks for behaviour, subcomponents for markup,
   pure functions for logic. A subcomponent a second component needs moves to its own folder.
 - A large component groups its internals in subfolders by role (`hooks/`, `controls/`,
@@ -195,6 +202,47 @@ chooses):
 - A test compiles the Sass and checks the ids against the list in TypeScript and every
   palette's contrast against WCAG AA (see [testing](testing.md#sass-tests)).
 
+## Starting styles
+
+What `src/styles/` holds in a new project before its own look is designed. The values are
+placeholders; the shape is the convention.
+
+| File | Holds |
+|---|---|
+| `_palettes.scss` | `$palettes`: a `"light"` and a `"dark"` map with the same keys (`"canvas"`, `"surface"`, `"ink"`, `"ink-muted"`, `"accent"`, `"accent-ink"`, `"border"`), keys quoted |
+| `globals.scss` | writes the light palette as `--color-*` on `:root` and the dark one under `@media (prefers-color-scheme: dark)`; the box-sizing reset; body font and colours; headings sized by `--fs`; links; the focus ring on `:focus-visible` |
+| `_tokens.scss` | a Sass name over each custom property (`$color-ink: var(--color-ink)`), `$font-body` and `$font-mono` (the system stacks until a typeface is chosen), spacing `$space-1` to `$space-7` in rem, radii, `$bp-md`, `$content-max` |
+| `_mixins.scss` | `page-container`, `respond-down($bp)`, `eyebrow`, `focus-ring`; more only when a pattern appears a second time |
+| `_index.scss` | `@forward "tokens"; @forward "mixins";` |
+
+`globals.scss` writes a palette with a mixin over the map:
+
+```scss
+@use "sass:map";
+@use "palettes" as *;
+
+@mixin palette($mode) {
+  @each $name, $value in map.get($palettes, $mode) {
+    --color-#{$name}: #{$value};
+  }
+}
+
+:root {
+  @include palette("light");
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    @include palette("dark");
+  }
+}
+```
+
+The palettes test in [testing](testing.md#sass-tests) holds both sets to WCAG AA from the first
+commit. A reader's own light-or-dark switch later moves the blocks under `[data-theme]` on
+`<html>`, as in [theming](#theming).
+
 ## Import aliases
 
 Set in `tsconfig.json` `paths` and mirrored in `jest.config.mjs` `moduleNameMapper`:
@@ -207,8 +255,11 @@ Set in `tsconfig.json` `paths` and mirrored in `jest.config.mjs` `moduleNameMapp
 | `@data/*` | `src/data/*` |
 | `@hooks/*` | `src/hooks/*` |
 | `@styles/*` | `src/styles/*` |
-| `@msw/*` | `src/msw/*` |
+| `@mocks/*` | `src/mocks/*` |
 | `@server/*` | `src/server/*` |
+
+An alias never takes the name of an npm scope a dependency uses: `@msw/*` once captured MSW's
+own `@msw/…` packages and broke every test.
 
 Plain Node scripts (`scripts/*.mjs`) don't know the aliases: a file they import keeps its
 imports to packages and relative paths.

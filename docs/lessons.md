@@ -18,9 +18,9 @@ In this file: [Next.js](#nextjs) · [CSS](#css) · [forms and server actions](#f
   scans client files for `export const`.
 - **Route `params` and `searchParams` are Promises** in Next 15 and later:
   `const { slug } = await params`.
-- **Next 16 renamed `middleware.ts` to `proxy.ts`** and runs it on Node by default (the bundled
-  docs, `file-conventions/proxy.md`). Whatever it is called, it protects nothing: each page and
-  action checks the session itself.
+- **The file that intercepts requests protects nothing**, whatever the current Next calls it
+  (`middleware.ts`, renamed `proxy.ts` in Next 16, seen 2026-12-01). Each page and action
+  checks the session itself.
 - **A page that replaces the layout must carry what the styles key on.** `global-error.tsx`
   renders its own `<html>`; with themes selected by attributes on `<html>`, it came out
   unstyled until it set them itself.
@@ -220,16 +220,20 @@ In this file: [Next.js](#nextjs) · [CSS](#css) · [forms and server actions](#f
 
 ## Tooling
 
-- **`jest.config.ts` with `import nextJest from "next/jest"` fails.** Use `jest.config.mjs` and
-  import `next/jest.js` with the extension.
-- **MSW 2 under Jest needs `jest-fixed-jsdom`,** and MSW after 2.2.14 needs Jest's ESM mode or
-  Vitest. See [testing](testing.md#setup).
-- **Turbopack ignores `sassOptions.includePaths`.** Import tokens by relative path.
+Fixes tied to particular releases of the test tools are in
+[testing, last needed](testing.md#last-needed), and facts about releases in
+[stack, last seen](stack.md#last-seen). What is here holds whatever the version.
+
+- **Read the Next.js docs bundled in `node_modules/next/dist/docs/` before writing
+  Next-specific code.** They match the installed version; what an agent remembers may not.
+  `create-next-app` writes an `AGENTS.md` saying the same.
+- **Import Sass tokens by relative path** (`@use "../../styles" as *;`). It works with every
+  bundler; `sassOptions.includePaths` did not under Turbopack (2026-11).
+- **A test that something is refused checks who refused it.** A request MSW was meant to block
+  also fails when the real network does, so assert on MSW's own message as well; otherwise a
+  renamed option goes unnoticed.
 - **`.env*` in `.gitignore` also ignores `.env.example`.** Add `!.env.example`.
-- **ESLint's `import/no-anonymous-default-export`** warns on `export default async () => …` in a
-  config file; use a named function.
-- **create-next-app 16 adds an `AGENTS.md` that says "This is NOT the Next.js you know"** and
-  points at `node_modules/next/dist/docs/`. Keep the advice: read the bundled docs before writing
-  Next-specific code.
+- **A config file's default export is a named function or a value**, not
+  `export default async () => …`, which ESLint's `import/no-anonymous-default-export` warns on.
 - **Set the git identity before the first commit** to the GitHub no-reply address, or commits
   carry the machine's own user and host name.
