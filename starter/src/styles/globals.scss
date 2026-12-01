@@ -1,0 +1,63 @@
+@use "sass:map";
+@use "palettes" as *;
+@use "tokens" as *;
+@use "mixins" as *;
+
+@mixin palette($mode) {
+  @each $name, $value in map.get($palettes, $mode) {
+    --color-#{$name}: #{$value};
+  }
+}
+
+:root {
+  @include palette("light");
+  color-scheme: light dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    @include palette("dark");
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: $color-canvas;
+  color: $color-ink;
+  font-family: $font-body;
+  line-height: 1.55;
+}
+
+// A heading's size is `--fs`, so one value can scale every heading later.
+h1,
+h2,
+h3 {
+  font-size: calc(var(--fs) * var(--display-scale, 1));
+  line-height: 1.15;
+}
+
+h1 {
+  --fs: 2.25rem;
+}
+
+h2 {
+  --fs: 1.5rem;
+}
+
+h3 {
+  --fs: 1.2rem;
+}
+
+a {
+  color: $color-accent;
+}
+
+:focus-visible {
+  @include focus-ring;
+}

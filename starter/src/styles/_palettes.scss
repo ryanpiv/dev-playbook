@@ -1,0 +1,24 @@
+// The colours, one set for light and one for dark. `globals.scss` writes them as custom
+// properties; `_tokens.scss` gives each a Sass name; `__tests__/palettes.test.ts` holds every
+// set to WCAG AA. Keys are quoted: a bare key that is also a CSS colour name can come out as a
+// hex value in a minified build.
+$palettes: (
+  "light": (
+    "canvas": #f7f6f2,
+    "surface": #ffffff,
+    "ink": #1b1b1f,
+    "ink-muted": #5b5b66,
+    "accent": #8c3f1c,
+    "accent-ink": #ffffff,
+    "border": rgba(27, 27, 31, 0.14),
+  ),
+  "dark": (
+    "canvas": #111114,
+    "surface": #18181c,
+    "ink": #f2f2f0,
+    "ink-muted": #a0a0aa,
+    "accent": #e8b48a,
+    "accent-ink": #111114,
+    "border": rgba(242, 242, 240, 0.14),
+  ),
+);

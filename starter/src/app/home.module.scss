@@ -1,0 +1,21 @@
+@use "../styles" as *;
+
+.home {
+  @include page-container;
+  padding-bottom: $space-7;
+}
+
+.home__list {
+  display: grid;
+  gap: $space-2;
+  max-width: 40rem;
+  margin: 0;
+  padding: $space-5 $space-6;
+  border: 1px solid $color-border;
+  border-radius: $radius-md;
+  background: $color-surface;
+
+  @include respond-down($bp-md) {
+    padding: $space-4 $space-5;
+  }
+}
