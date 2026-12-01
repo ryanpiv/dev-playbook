@@ -29,9 +29,8 @@ report() {
   fi
 }
 
-# An email address, other than example ones. npm's lockfile holds none worth checking.
+# An email address, other than example ones.
 emails=$(grep -noEIi '[a-z0-9._%+-]+@[a-z0-9-]+(\.[a-z0-9-]+)*\.[a-z]{2,}' -- "${files[@]}" 2>/dev/null \
-  | grep -v '^starter/package-lock.json:' \
   | grep -viE '@(example\.(com|org)|users\.noreply\.github\.com)$' \
   || true)
 if [[ -n "$emails" ]]; then
@@ -45,7 +44,6 @@ report "Database hosts" -i '[a-z0-9-]+\.[a-z0-9-]*\.?neon\.tech|ep-[a-z]+-[a-z]+
 
 # Links, other than to the documentation of the tools this playbook uses.
 links=$(grep -noEI 'https?://[^ )>"`]+' -- "${files[@]}" 2>/dev/null \
-  | grep -v '^starter/package-lock.json:' \
   | grep -vE 'https?://(localhost|127\.0\.0\.1)[:/]' \
   | grep -vE '://(api\.)?example\.(com|org)' \
   | grep -vE '://(nextjs\.org|react\.dev|developer\.mozilla\.org|www\.w3\.org|mswjs\.io|jestjs\.io|testing-library\.com|sass-lang\.com|vercel\.com/docs|neon\.com/docs|help\.github\.com)' \
