@@ -22,8 +22,10 @@ A checklist, in order. Each step says how to check it is done.
 
 ## 3. Scaffold from the starter
 
-- [ ] Copy the contents of [`starter/`](../starter/) to the new repo's root, without
-      `node_modules/`, `.next/` or `tsconfig.tsbuildinfo`:
+- [ ] Copy [`starter/`](../starter/) into a new folder with `create-next-app`, which accepts
+      a folder of a GitHub repo as its example:
+      `npx create-next-app@latest <name> --example "<playbook GitHub URL>/tree/main/starter"`.
+      From a local copy of the playbook instead:
       `rsync -a --exclude node_modules --exclude .next --exclude '*.tsbuildinfo' <playbook>/starter/ <repo>/`.
 - [ ] Rename it: `name` in `package.json`, `SITE` in `src/data/site.ts`, the title of
       `README.md`. Delete `STARTER_FEATURES` and the list on the home page once there is
@@ -41,7 +43,9 @@ A checklist, in order. Each step says how to check it is done.
 - [ ] `DECISIONS.md`: write the owner's goal under "Where this is going", and any choice already
       made, with what was turned down.
 - [ ] `README.md`: what the product does and how to run it.
-- [ ] `AGENTS.md`: keep it short. Add the project's hard rules (privacy, how it ships).
+- [ ] `AGENTS.md`: keep it short. Add the project's hard rules (privacy, how it ships), and a
+      line linking the playbook's `docs/` for the conventions and lessons, rather than copying
+      them in.
 - [ ] Add the project to the owner's private cross-project notes (one row in the projects table).
 
 ## 5. First commit and push

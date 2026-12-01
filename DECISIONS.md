@@ -48,6 +48,23 @@ is reversed, change its entry and say what replaced it. Never record secrets or 
 - **The starter loads no web font** and follows the system for light and dark (2026-12-01). Both
   are choices a real project makes; the starter shows where they go.
 
+- **Projects copy the starter and read the docs by reference; no shared package yet**
+  (2026-12-01). The owner asked whether other repos should copy files or depend on a module.
+  Recommended: a new project starts from `starter/` through `create-next-app --example`; the
+  docs and lessons are not copied but linked from each project's `AGENTS.md`; when an agent
+  works in an existing project it compares that project's config files with the starter's and
+  brings over what changed. Turned down for now:
+  - *An npm package of shared config* (Jest environment, ESLint and Jest config, guard-test
+    helpers). It would tie every project to one Next and Jest version at a time, or make the
+    package support several, and adds publishing and versioning for what is about five small
+    files. Worth it once three or more live projects share a file that has had to change twice.
+    The Jest environment and the guard-test helpers would be the first to move.
+  - *A shared Sass or component library.* Each project's look is its own; only the method is
+    shared.
+  - *Git submodules or a monorepo.* Submodules are easy to leave stale; a monorepo was turned
+    down for these projects already (one repo and one Vercel project each).
+  - *A GitHub template repo.* It copies the whole repo, playbook docs included, not `starter/`.
+
 ## Open
 
 - **A licence.** Without one the repo is public but all rights reserved. MIT would let anyone
@@ -60,5 +77,8 @@ is reversed, change its entry and say what replaced it. Never record secrets or 
   ESLint 10.16.0, MSW 3.0.8. `eslint-config-next` 16.4.6 asks for ESLint 9 or newer.
 - **Next 16 runs `next build` and `next dev` on Turbopack, has no `next lint`, and calls
   middleware `proxy`** (the docs bundled in `next/dist/docs/`).
+- **`create-next-app --example` takes a folder of a GitHub repo**: run against
+  `…/dev-playbook/tree/main/starter` it copied the starter alone, docs included (checked
+  2026-12-01).
 - **A plain `jest-fixed-jsdom` environment breaks React form actions:** the starter's FormData
   test fails under it and passes under `jest.environment.mjs` (checked 2026-12-01).
