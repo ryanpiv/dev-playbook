@@ -242,6 +242,11 @@ In this file: [Next.js](#nextjs) · [CSS](#css) · [forms and server actions](#f
   every row, then measure them.
 - **TanStack Virtual's core reads `process.env.NODE_ENV`.** Loaded in a browser without a bundler
   it throws; replace the reference when vendoring it, or let the bundler define it.
+- **An effect that loads more must not cancel its own request.** One that sets `loading` and
+  lists `loading` among its dependencies re-runs at once; its cleanup cancels the request just
+  sent, so the answer is dropped and "Loading…" stays forever, with no error anywhere. Hold the
+  request in flight in a ref and cancel only when the component goes away. A test that loads
+  two pages in a row catches it; one page doesn't.
 - **Check a virtualized list by measuring**: the gap between each row and the next should be 0,
   and only a handful of rows should be in the page however far it scrolls.
 
