@@ -304,6 +304,12 @@ In this file: [Next.js](#nextjs) · [CSS](#css) · [forms and server actions](#f
 - **A strict Content-Security-Policy blocks a test tool's string predicates** (Playwright's
   `wait_for_function` with a string needs `unsafe-eval`). Poll from the test instead: read the
   page's text in a loop. That the policy refused it is a sign the policy works.
+- **Playwright's WebKit screenshots trip a strict style policy, and the noise looks like a
+  real bug.** Each `page.screenshot()` in WebKit adds its own unsigned `<style>`, so a nonce-only
+  `style-src` logs one "Refused to apply a stylesheet" per screenshot. Chromium and a WebKit run
+  without screenshots log none. Prove it with a page that only takes screenshots, then set aside
+  only the policy messages logged while a WebKit screenshot is being taken. Never loosen the
+  policy to quiet it. Two review rounds went into chasing this as an app bug.
 - **Compare computed styles before and after a hover or a focus** to prove the states exist; a
   screenshot can't show a hover that isn't there.
 - **Demo data that reseeding would destroy can be built through the app's own screens instead,**
